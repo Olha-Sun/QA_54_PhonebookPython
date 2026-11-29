@@ -1,0 +1,61 @@
+import logging
+from selenium.webdriver.support import expected_conditions as EC
+
+from selenium.common import TimeoutException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support.wait import WebDriverWait
+
+from pages.base_page import BasePage
+
+logger = logging.getLogger(__name__)
+
+class LoginPage(BasePage):
+    LOGIN_LINK = (By.CSS_SELECTOR, "a[href='/login']")
+    EMAIL_INPUT = (By.CSS_SELECTOR, "input[name='email']")
+    PASSWORD_INPUT = (By.CSS_SELECTOR, "input[name='password']")
+    BUTTON_LOGIN = (By.CSS_SELECTOR, "button[name='login']")
+    SIGN_OUT_BUTTON = (By.XPATH, "//*[text()='Sign Out']")
+
+
+    #def click_on_login_button(self):
+       # self.driver.get(self.BUTTON_LOGIN).click()
+
+    def open_login_page(self):
+        logger.info("Opening Login form")
+        WebDriverWait(self.driver, 15).until(
+            EC.element_to_be_clickable(self.LOGIN_LINK)
+        ).click()
+
+    def fill_email_field(self, email):
+        #self.driver.find_element(*self.EMAIL_INPUT).clear()
+        #self.driver.find_element(*self.EMAIL_INPUT).send_keys(email)
+        self.fill(self.EMAIL_INPUT,email)
+
+    def fill_password_field(self, password):
+        self.driver.find_element(*self.PASSWORD_INPUT).clear()
+        self.driver.find_element(*self.PASSWORD_INPUT).send_keys(password)
+
+    def click_on_login_button(self):
+        #self.driver.find_element(*self.BUTTON_LOGIN).click()
+        self.click(self.BUTTON_LOGIN)
+
+   # def is_sign_in_successful(self):
+        #return self.driver.find_element(*self.SIGN_OUT_BUTTON).is_displayed()
+
+    def is_sign_out_displayed(self):
+        try:
+            WebDriverWait(self.driver, 10).until(
+                expected_conditions.visibility_of_element_located(self.SIGN_OUT_BUTTON)
+            )
+            return True
+        except TimeoutException:
+            return False
+    def get_alert_text(self):
+       alert=WebDriverWait(self.driver, 10).until(
+         expected_conditions.alert_is_present()
+       )
+       return alert.text
+
+    def accept_alert(self):
+       self.driver.switch_to.alert.accept()
