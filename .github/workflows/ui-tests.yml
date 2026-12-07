@@ -2,8 +2,8 @@ name: UI Tests
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 9 * * *'  # Запуск раз в день в 09:00 UTC (чтобы не тратить минуты каждые 5 минут)
+  #schedule:
+  #- cron: '0 9 * * *'  # Запуск раз в день в 09:00 UTC (чтобы не тратить минуты каждые 5 минут)
 
 jobs:
   test-chrome:

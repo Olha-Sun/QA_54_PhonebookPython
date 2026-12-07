@@ -1,4 +1,5 @@
 import logging
+
 import pytest
 from faker import Faker
 
@@ -14,8 +15,8 @@ logger = logging.getLogger(__name__)
 @pytest.mark.parametrize(
     "phone",
     [
-        fake.numerify("05#########"),
-        ""
+        fake.numerify("05########"),  # 10 цифр (минимум)
+        fake.numerify("05#############"),  # 15 цифр (максимум)
     ]
 )
 def test_add_contact_parametrized_phone(authentication, phone):
@@ -35,8 +36,6 @@ def test_add_contact_parametrized_phone(authentication, phone):
 
     assert contact_page.contact_card_visible(contact.phone)
 
-
-# 2. Оставлен как отдельный тест с уникальным именем
 def test_add_contact_success_all_req_fields(authentication):
     logger.info("test_add_contact_success_all_req_fields")
     contact_page = ContactPage(authentication)
