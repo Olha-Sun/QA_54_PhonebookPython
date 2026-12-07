@@ -2,6 +2,8 @@ name: UI Tests
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * *'  # Запуск раз в день в 09:00 UTC (чтобы не тратить минуты каждые 5 минут)
 
 jobs:
   test-chrome:
@@ -16,4 +18,16 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - run: pytest tests --browser chrome --headless
+      - run: pytest tests --browser chrome --headless --alluredir=allure-results
+
+      - name: Upload diagnostic (Chrome)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-diagnostics
+          path: |
+            logs/
+            screenshots/
+            allure-results/
+          if-no-files-found: ignore
+
