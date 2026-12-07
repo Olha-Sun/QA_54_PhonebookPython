@@ -1,11 +1,11 @@
 import pytest
-from faker import Faker
 
 from faker import Faker
 
 fake=Faker()
 PHONE_ALERT_TEXT = " Phone not valid: Phone number must contain only digits! And length min 10, max 15!"
-EMAIL_ALERT_TEXT = "Email not valid: должно иметь формат адреса электронной почты"
+EMAIL_ALERT_TEXT = "Email not valid: must be a well-formed email address"
+
 
 INVALID_CONTACT_FIELDS=[
     pytest.param("phone","1234",PHONE_ALERT_TEXT, id="phone is empty"),
