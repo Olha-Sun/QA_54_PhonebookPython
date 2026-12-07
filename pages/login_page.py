@@ -51,6 +51,7 @@ class LoginPage(BasePage):
             return True
         except TimeoutException:
             return False
+
     def get_alert_text(self):
        alert=WebDriverWait(self.driver, 10).until(
          expected_conditions.alert_is_present()
