@@ -1,13 +1,12 @@
+import logging
 import re
 from datetime import datetime
 from pathlib import Path
 
 import pytest
-import logging
-
-from _pytest import raises
 from selenium import webdriver
 from selenium.webdriver.support.event_firing_webdriver import EventFiringWebDriver
+
 from Utils.logger_config import configure_logger
 from Utils.selenium_listener import EventSeleniumListener
 from pages.add_contact_page import ContactPage
@@ -20,47 +19,54 @@ configure_logger()
 logger = logging.getLogger(__name__)
 SCREENSHOTS_DIR = Path(__file__).parent / "screenshots"
 
+
 def pytest_addoption(parser):
     parser.addoption(
-    "--browser",
-    action="store",
-    default="chrome",
-    choices=["chrome", "firefox"],
-    help="browser to run tests on Chrome or Firefox",
+        "--browser",
+        action="store",
+        default="chrome",
+        choices=["chrome", "opera"],
+        help="browser to run tests on Chrome or Opera",
     )
     parser.addoption(
         "--headless",
         action="store_true",
         help="run browser in headless mode"
     )
+
+
 @pytest.fixture
-def driver(request, browser_name=None):
+def driver(request):
     browser = request.config.getoption("--browser").lower()
     headless = request.config.getoption("--headless")
 
     logger.info("Start browser")
-    if browser_name == "chrome":
+    if browser == "chrome":
         options = webdriver.ChromeOptions()
         if headless:
             options.add_argument("--headless=new")
         driver = webdriver.Chrome(options=options)
-    elif browser_name == "firefox":
-        options = webdriver.FirefoxOptions()
+    elif browser == "opera":
+        options = webdriver.OperaOptions()
         if headless:
             options.add_argument("--headless")
-        driver = webdriver.Firefox(options=options)
+        driver = webdriver.Opera(options=options)
     else:
-        raise Exception(f"Browser_name:{browser_name}")
+        raise Exception(f"Browser_name: {browser}")
+
+    driver.implicitly_wait(20)
+    driver.maximize_window()
+    driver.get("https://telranedu.pages.dev")
+
 
     yield EventFiringWebDriver(driver, EventSeleniumListener())
-    logger.info('End browser')
 
+    logger.info("End browser")
     driver.quit()
 
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-
     outcome = yield
     report = outcome.get_result()
     setattr(item, "report_" + report.when, report)
@@ -106,7 +112,7 @@ def ensure_min_contacts(authentication):
     contacts_page.open_contacts_list()
     count = contacts_page.get_contact_cards_number()
     if count < 1:
-        logger.warning(f"Contact list has{count} contacts(<1), creating new contact")
+        logger.warning(f"Contact list has {count} contacts (<1), creating new contact")
     while contacts_page.get_contact_cards_number() < 1:
         contact_page.create_contact_steps(create_contact())
         contacts_page.open_contacts_list()

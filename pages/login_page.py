@@ -1,9 +1,9 @@
 import logging
-from selenium.webdriver.support import expected_conditions as EC
 
 from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
 from pages.base_page import BasePage
@@ -16,7 +16,6 @@ class LoginPage(BasePage):
     PASSWORD_INPUT = (By.CSS_SELECTOR, "input[name='password']")
     BUTTON_LOGIN = (By.CSS_SELECTOR, "button[name='login']")
     SIGN_OUT_BUTTON = (By.XPATH, "//*[text()='Sign Out']")
-
 
     #def click_on_login_button(self):
        # self.driver.get(self.BUTTON_LOGIN).click()
